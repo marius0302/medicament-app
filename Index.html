@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCheck — Informații despre medicamente</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E8E4DC;
+    --text: #1A1814;
+    --muted: #7A7670;
+    --accent: #1B5E40;
+    --accent-light: #E8F5EE;
+    --accent-mid: #2E7D52;
+    --pro: #1A3A5C;
+    --pro-light: #E8F0F8;
+    --pro-mid: #2563a8;
+    --warn: #92400E;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FCD34D;
+    --danger: #991B1B;
+    --danger-bg: #FEF2F2;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 18px; height: 18px; }
+
+  .logo-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .logo-name span { color: var(--accent); }
+
+  .mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+  }
+
+  .mode-btn {
+    padding: 5px 14px;
+    border-radius: 100px;
+    border: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .mode-btn.active-public {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .mode-btn.active-pro {
+    background: var(--pro);
+    color: #fff;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 1.25rem;
+    transition: all .3s;
+  }
+
+  .badge-public {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid #B7DFC8;
+  }
+
+  .badge-pro {
+    background: var(--pro-light);
+    color: var(--pro);
+    border: 1px solid #BFCFE8;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  .badge-dot-public { background: var(--accent); }
+  .badge-dot-pro { background: var(--pro-mid); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-pro h1 em { color: var(--pro-mid); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* SEARCH */
+  .search-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2rem;
+  }
+
+  .search-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(27, 94, 64, 0.08);
+  }
+
+  .search-box.pro-focus:focus-within {
+    border-color: var(--pro-mid);
+    box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.08);
+  }
+
+  .search-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--text);
+    background: transparent;
+    resize: none;
+  }
+
+  .search-input::placeholder { color: #C5C0B8; }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .search-hints {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hint-chip {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: var(--sans);
+  }
+
+  .hint-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .hint-chip.pro-hint:hover {
+    border-color: var(--pro-mid);
+    color: var(--pro);
+    background: var(--pro-light);
+  }
+
+  .search-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+
+  .btn-public {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-public:hover { background: var(--accent-mid); }
+
+  .btn-pro {
+    background: var(--pro);
+    color: #fff;
+  }
+
+  .btn-pro:hover { background: #1e4a7a; }
+
+  .search-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* RESULTS */
+  .results-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 3rem 0;
+  }
+
+  .loading.visible { display: block; }
+
+  .loading-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .loading-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.2s infinite;
+  }
+
+  .loading-dots.pro-dots span { background: var(--pro-mid); }
+
+  .loading-dots span:nth-child(2) { animation-delay: .2s; }
+  .loading-dots span:nth-child(3) { animation-delay: .4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: .4; }
+    40% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  .loading p { color: var(--muted); font-size: 14px; }
+
+  /* RESULT CARD */
+  .result-card {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp .4s ease;
+  }
+
+  .result-card.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .result-query {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .result-title {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    color: var(--text);
+  }
+
+  .result-mode-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+    flex-shrink: 0;
+  }
+
+  .rmb-public {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .rmb-pro {
+    background: var(--pro-light);
+    color: var(--pro);
+  }
+
+  .result-body {
+    padding: 1.5rem;
+  }
+
+  /* Disclaimer public */
+  .disclaimer {
+    display: flex;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-bottom: 1.25rem;
+    font-size: 13px;
+    color: var(--warn);
+  }
+
+  .disclaimer svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* Sections */
+  .section {
+    margin-bottom: 1.25rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-content {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  .pill-green {
+    background: var(--accent-light);
+    border-color: #B7DFC8;
+    color: var(--accent);
+  }
+
+  .pill-red {
+    background: var(--danger-bg);
+    border-color: #FECACA;
+    color: var(--danger);
+  }
+
+  .pill-blue {
+    background: var(--pro-light);
+    border-color: #BFCFE8;
+    color: var(--pro);
+  }
+
+  /* Pro section extras */
+  .pro-section {
+    background: var(--pro-light);
+    border: 1px solid #BFCFE8;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .pro-section .section-title { color: var(--pro); }
+  .pro-section .section-title::after { background: #BFCFE8; }
+
+  .source-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 3px 10px;
+    margin-top: 1rem;
+  }
+
+  /* ERROR */
+  .error-card {
+    display: none;
+    background: var(--danger-bg);
+    border: 1px solid #FECACA;
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    color: var(--danger);
+    font-size: 14px;
+    animation: fadeUp .3s ease;
+  }
+
+  .error-card.visible { display: block; }
+
+  /* API KEY prompt */
+  .api-notice {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+  }
+
+  .api-notice p { color: var(--muted); margin-bottom: 10px; }
+
+  .api-key-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .api-key-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    outline: none;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  .api-key-input:focus { border-color: var(--accent); }
+
+  .save-key-btn {
+    padding: 8px 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* PRO LOCK notice */
+  .pro-lock {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+  }
+
+  .lock-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--pro-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+  }
+
+  .pro-lock h3 {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+  }
+
+  .pro-lock p {
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 320px;
+    margin: 0 auto 1rem;
+  }
+
+  .pro-activate-btn {
+    padding: 9px 20px;
+    background: var(--pro);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 0 1rem; }
+    .hero { padding: 2.5rem 1rem 2rem; }
+    .search-wrap, .results-wrap { padding-left: 1rem; padding-right: 1rem; }
+    .search-hints { display: none; }
+    .result-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+
+  /* Transitions for mode switch */
+  .hero, .mode-badge, .search-box, .search-btn { transition: all .3s ease; }
+
+  /* Rendered markdown-like content */
+  .result-content h3 { font-family: var(--serif); font-size: 1rem; margin: 1rem 0 0.4rem; color: var(--text); }
+  .result-content p { font-size: 14px; color: var(--text); line-height: 1.7; margin-bottom: 0.5rem; }
+  .result-content ul { padding-left: 1.2rem; font-size: 14px; line-height: 1.8; color: var(--text); }
+  .result-content li { margin-bottom: 2px; }
+  .result-content strong { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 12h6M12 9v6M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9z"/>
+      </svg>
+    </div>
+    <span class="logo-name">Medi<span>Check</span></span>
+  </div>
+  <div class="mode-toggle">
+    <button class="mode-btn active-public" id="btn-public" onclick="setMode('public')">Public</button>
+    <button class="mode-btn" id="btn-pro" onclick="setMode('pro')">Pro Medic</button>
+  </div>
+</header>
+
+<div class="hero" id="hero">
+  <div class="mode-badge badge-public" id="mode-badge">
+    <span class="badge-dot badge-dot-public" id="badge-dot"></span>
+    <span id="badge-text">Informații medicale pentru toți</span>
+  </div>
+  <h1 id="hero-title">Informații clare despre <em id="hero-em">medicamente</em></h1>
+  <p id="hero-sub">Fără să citești un prospect întreg. Introduci afecțiunea sau medicamentul și primești informații clare, pe înțelesul tău.</p>
+</div>
+
+<div class="search-wrap">
+  <!-- API Key notice -->
+  <div class="api-notice" id="api-notice" style="display:none;">
+    <p>Introdu cheia ta Anthropic API pentru a activa AI-ul. O găsești la <strong>console.anthropic.com</strong> → API Keys.</p>
+    <div class="api-key-row">
+      <input type="password" class="api-key-input" id="api-key-input" placeholder="sk-ant-..." />
+      <button class="save-key-btn" onclick="saveKey()">Salvează</button>
+    </div>
+  </div>
+
+  <!-- Pro lock notice -->
+  <div class="pro-lock" id="pro-lock">
+    <div class="lock-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563a8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <h3>Versiunea Pro pentru Medici</h3>
+    <p>Acces la protocoale clinice, doze precise, interacțiuni medicamentoase și recomandări de tratament bazate pe ghiduri medicale.</p>
+    <button class="pro-activate-btn" onclick="activatePro()">Activează Pro (demo)</button>
+  </div>
+
+  <div class="search-box" id="search-box">
+    <div class="search-label" id="search-label">Afecțiune sau medicament</div>
+    <textarea
+      class="search-input"
+      id="search-input"
+      rows="2"
+      placeholder="Ex: hipertensiune arterială, migrenă, Augmentin..."
+      onkeydown="handleKey(event)"
+    ></textarea>
+    <div class="search-footer">
+      <div class="search-hints" id="hints-public">
+        <button class="hint-chip" onclick="setQuery('hipertensiune')">hipertensiune</button>
+        <button class="hint-chip" onclick="setQuery('migrenă')">migrenă</button>
+        <button class="hint-chip" onclick="setQuery('diabet tip 2')">diabet tip 2</button>
+        <button class="hint-chip" onclick="setQuery('infecție urinară')">infecție urinară</button>
+      </div>
+      <div class="search-hints" id="hints-pro" style="display:none">
+        <button class="hint-chip pro-hint" onclick="setQuery('HTA + IRC, antihipertensive contraindicate')">HTA + IRC</button>
+        <button class="hint-chip pro-hint" onclick="setQuery('protocol diabet tip 2 obez')">diabet + obezitate</button>
+        <button class="hint-chip pro-hint" onclick="setQuery('interacțiuni warfarină + AINS')">warfarină + AINS</button>
+      </div>
+      <button class="search-btn btn-public" id="search-btn" onclick="doSearch()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Caută
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="results-wrap">
+  <div class="loading" id="loading">
+    <div class="loading-dots" id="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+    <p id="loading-text">Analizez informațiile medicale...</p>
+  </div>
+
+  <div class="error-card" id="error-card"></div>
+
+  <div class="result-card" id="result-card">
+    <div class="result-header">
+      <div>
+        <div class="result-query" id="result-query"></div>
+        <div class="result-title" id="result-title"></div>
+      </div>
+      <span class="result-mode-badge rmb-public" id="result-badge"></span>
+    </div>
+    <div class="result-body" id="result-body"></div>
+  </div>
+</div>
+
+<footer>
+  MediCheck MVP &nbsp;·&nbsp; Informațiile nu înlocuiesc consultul medical &nbsp;·&nbsp; Construit cu Next.js + OpenAI
+</footer>
+
+<script>
+let mode = 'public';
+let proUnlocked = false;
+let apiKey = localStorage.getItem('mc_api_key') || '';
+
+function init() {
+  if (!apiKey) {
+    document.getElementById('api-notice').style.display = 'block';
+  }
+}
+
+function saveKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (val.startsWith('sk-')) {
+    apiKey = val;
+    localStorage.setItem('mc_api_key', val);
+    document.getElementById('api-notice').style.display = 'none';
+  } else {
+    alert('Cheia trebuie să înceapă cu sk-ant- sau sk-');
+  }
+}
+
+function setMode(m) {
+  mode = m;
+  const isPro = m === 'pro';
+
+  document.getElementById('btn-public').className = 'mode-btn' + (!isPro ? ' active-public' : '');
+  document.getElementById('btn-pro').className = 'mode-btn' + (isPro ? ' active-pro' : '');
+
+  const badge = document.getElementById('mode-badge');
+  badge.className = 'mode-badge ' + (isPro ? 'badge-pro' : 'badge-public');
+  document.getElementById('badge-dot').className = 'badge-dot ' + (isPro ? 'badge-dot-pro' : 'badge-dot-public');
+  document.getElementById('badge-text').textContent = isPro ? 'Mod profesionist — Medici & Farmaciști' : 'Informații medicale pentru toți';
+
+  document.getElementById('hero-title').innerHTML = isPro
+    ? 'Asistent clinic <em id="hero-em">inteligent</em>'
+    : 'Informații clare despre <em id="hero-em">medicamente</em>';
+
+  document.getElementById('hero-sub').textContent = isPro
+    ? 'Protocoale de tratament, doze, interacțiuni și ghiduri clinice — răspunsuri rapide bazate pe date medicale validate.'
+    : 'Fără să citești un prospect întreg. Introduci afecțiunea sau medicamentul și primești informații clare, pe înțelesul tău.';
+
+  document.getElementById('hero').className = isPro ? 'hero hero-pro' : 'hero';
+
+  const searchBox = document.getElementById('search-box');
+  searchBox.className = 'search-box' + (isPro ? ' pro-focus' : '');
+
+  document.getElementById('search-label').textContent = isPro
+    ? 'Afecțiune, protocol sau interacțiune'
+    : 'Afecțiune sau medicament';
+
+  document.getElementById('search-input').placeholder = isPro
+    ? 'Ex: protocol HTA + IRC, interacțiuni warfarină + AINS, doze metformin...'
+    : 'Ex: hipertensiune arterială, migrenă, Augmentin...';
+
+  const btn = document.getElementById('search-btn');
+  btn.className = 'search-btn ' + (isPro ? 'btn-pro' : 'btn-public');
+
+  document.getElementById('hints-public').style.display = isPro ? 'none' : 'flex';
+  document.getElementById('hints-pro').style.display = isPro ? 'flex' : 'none';
+
+  if (isPro && !proUnlocked) {
+    document.getElementById('pro-lock').style.display = 'block';
+    searchBox.style.display = 'none';
+  } else {
+    document.getElementById('pro-lock').style.display = 'none';
+    searchBox.style.display = 'block';
+  }
+
+  hideResults();
+}
+
+function activatePro() {
+  proUnlocked = true;
+  document.getElementById('pro-lock').style.display = 'none';
+  document.getElementById('search-box').style.display = 'block';
+}
+
+function setQuery(q) {
+  document.getElementById('search-input').value = q;
+  document.getElementById('search-input').focus();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    doSearch();
+  }
+}
+
+function hideResults() {
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('error-card').classList.remove('visible');
+  document.getElementById('loading').classList.remove('visible');
+}
+
+async function doSearch() {
+  const query = document.getElementById('search-input').value.trim();
+  if (!query) return;
+
+  if (!apiKey) {
+    document.getElementById('api-notice').style.display = 'block';
+    document.getElementById('api-notice').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+
+  hideResults();
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('search-btn').disabled = true;
+
+  const isPro = mode === 'pro';
+  document.getElementById('loading-dots').className = 'loading-dots' + (isPro ? ' pro-dots' : '');
+  document.getElementById('loading-text').textContent = isPro
+    ? 'Consult protocoale clinice...'
+    : 'Analizez informațiile medicale...';
+
+  const systemPublic = `Ești MediCheck, un asistent medical informațional pentru publicul larg. 
+Răspunzi DOAR cu informații factuale despre medicamente și afecțiuni, bazate pe prospectele oficiale.
+REGULI STRICTE:
+- Nu faci recomandări directe de tratament ("ia X pentru Y")
+- Prezinți informații generale despre clase de medicamente folosite în mod obișnuit
+- Întotdeauna recomanzi consultul medicului pentru tratament specific
+- Limbaj simplu, pe înțelesul oricui
+- Răspunde în română
+
+FORMAT RĂSPUNS (folosește exact aceste secțiuni, separate cu ---):
+TITLU: [titlu scurt descriptiv]
+DESPRE: [2-3 propoziții despre afecțiune/medicament]
+CLASE_MEDICAMENTE: [liste cu clase de medicamente comune, NU branduri specifice]
+CONTRAINDICATII: [contraindicații generale importante]
+CAND_MEDIC: [când să mergi urgent la medic]
+DISCLAIMER: da`;
+
+  const systemPro = `Ești MediCheck Pro, un asistent clinic pentru medici și farmaciști verificați.
+Oferi informații clinice detaliate bazate pe ghiduri medicale, protocoale ESC/AHA/WHO și literatura medicală.
+Poți discuta doze specifice, protocoale de tratament, interacțiuni medicamentoase și algoritmi clinici.
+Răspunde în română, cu terminologie medicală adecvată.
+
+FORMAT RĂSPUNS (folosește exact aceste secțiuni, separate cu ---):
+TITLU: [titlu clinic]
+PROTOCOL: [protocol de tratament conform ghidurilor]
+PRIMA_LINIE: [medicamente de primă linie cu doze]
+ALTERNATIVE: [alternative și când se folosesc]
+INTERACTIUNI: [interacțiuni importante de reținut]
+MONITORIZARE: [parametri de monitorizat]
+SURSA: [ghiduri referite]`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: isPro ? systemPro : systemPublic,
+        messages: [{ role: 'user', content: query }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'Eroare API');
+    }
+
+    const text = data.content[0].text;
+    renderResult(query, text, isPro);
+
+  } catch (err) {
+    document.getElementById('loading').classList.remove('visible');
+    const errCard = document.getElementById('error-card');
+    errCard.textContent = 'Eroare: ' + err.message + '. Verifică cheia API și conexiunea la internet.';
+    errCard.classList.add('visible');
+  } finally {
+    document.getElementById('search-btn').disabled = false;
+    document.getElementById('loading').classList.remove('visible');
+  }
+}
+
+function renderResult(query, text, isPro) {
+  const parse = (label) => {
+    const rx = new RegExp(label + ':\\s*([\\s\\S]*?)(?=\\n[A-Z_]+:|$)');
+    const m = text.match(rx);
+    return m ? m[1].trim() : '';
+  };
+
+  const titlu = parse('TITLU') || query;
+
+  document.getElementById('result-query').textContent = 'Rezultat pentru: ' + query;
+  document.getElementById('result-title').textContent = titlu;
+
+  const badge = document.getElementById('result-badge');
+  badge.textContent = isPro ? 'Pro Medic' : 'Informativ';
+  badge.className = 'result-mode-badge ' + (isPro ? 'rmb-pro' : 'rmb-public');
+
+  let html = '';
+
+  if (!isPro) {
+    html += `<div class="disclaimer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Informații generale. Consultă medicul sau farmacistul pentru tratament personalizat.
+    </div>`;
+
+    const despre = parse('DESPRE');
+    const clase = parse('CLASE_MEDICAMENTE');
+    const contra = parse('CONTRAINDICATII');
+    const cand = parse('CAND_MEDIC');
+
+    if (despre) {
+      html += `<div class="section">
+        <div class="section-title">Despre</div>
+        <div class="section-content result-content">${formatText(despre)}</div>
+      </div>`;
+    }
+
+    if (clase) {
+      html += `<div class="section">
+        <div class="section-title">Clase de medicamente utilizate</div>
+        <div class="section-content result-content">${formatText(clase)}</div>
+      </div>`;
+    }
+
+    if (contra) {
+      html += `<div class="section">
+        <div class="section-title">Contraindicații generale</div>
+        <div class="section-content result-content">${formatText(contra)}</div>
+      </div>`;
+    }
+
+    if (cand) {
+      html += `<div class="section">
+        <div class="section-title">Când mergi urgent la medic</div>
+        <div class="section-content result-content">${formatText(cand)}</div>
+      </div>`;
+    }
+
+    html += `<div class="source-tag">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Informații cu caracter general · Nu înlocuiesc sfatul medical
+    </div>`;
+
+  } else {
+    const protocol = parse('PROTOCOL');
+    const prima = parse('PRIMA_LINIE');
+    const alt = parse('ALTERNATIVE');
+    const inter = parse('INTERACTIUNI');
+    const monit = parse('MONITORIZARE');
+    const sursa = parse('SURSA');
+
+    if (protocol) {
+      html += `<div class="pro-section">
+        <div class="section-title">Protocol de tratament</div>
+        <div class="section-content result-content">${formatText(protocol)}</div>
+      </div>`;
+    }
+
+    if (prima) {
+      html += `<div class="section">
+        <div class="section-title">Medicamente de primă linie</div>
+        <div class="section-content result-content">${formatText(prima)}</div>
+      </div>`;
+    }
+
+    if (alt) {
+      html += `<div class="section">
+        <div class="section-title">Alternative terapeutice</div>
+        <div class="section-content result-content">${formatText(alt)}</div>
+      </div>`;
+    }
+
+    if (inter) {
+      html += `<div class="section">
+        <div class="section-title">Interacțiuni importante</div>
+        <div class="section-content result-content">${formatText(inter)}</div>
+      </div>`;
+    }
+
+    if (monit) {
+      html += `<div class="section">
+        <div class="section-title">Monitorizare</div>
+        <div class="section-content result-content">${formatText(monit)}</div>
+      </div>`;
+    }
+
+    if (sursa) {
+      html += `<div class="source-tag">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        ${sursa}
+      </div>`;
+    }
+  }
+
+  document.getElementById('result-body').innerHTML = html;
+  document.getElementById('result-card').classList.add('visible');
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function formatText(txt) {
+  return txt
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^[-•]\s(.+)/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br>')
+    .replace(/^(?!<)/, '<p>')
+    .replace(/(?!>)$/, '</p>');
+}
+
+init();
+</script>
+</body>
+</html>
